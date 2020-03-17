@@ -9,7 +9,7 @@
 
 Name:           python-flask
 Version:        0.10.1
-Release:        4%{?dist}
+Release:        5%{?dist}
 Epoch:          1
 Summary:        A micro-framework for Python based on Werkzeug, Jinja 2 and good intentions
 
@@ -17,6 +17,7 @@ Group:          Development/Libraries
 License:        BSD
 URL:            http://flask.pocoo.org/
 Source0:        http://pypi.python.org/packages/source/F/Flask/%{srcname}-%{srcversion}.tar.gz
+Patch0:         CVE-2018-1000656.patch
 
 BuildArch:      noarch
 BuildRequires:  python2-devel python-setuptools python-werkzeug python-sphinx
@@ -89,6 +90,7 @@ Documentation and examples for python3-flask.
 
 %prep
 %setup -q -n %{srcname}-%{srcversion}
+%patch0 -p1
 %{__sed} -i "/platforms/ a\    requires=['Jinja2 (>=2.4)']," setup.py
 
 %if 0%{?with_python3}
@@ -148,7 +150,7 @@ popd
 
 
 %check
-#{__python} setup.py test
+%{__python} setup.py test
 
 #if 0%{?with_python3}
 #pushd %{py3dir}
@@ -179,6 +181,9 @@ popd
 
 
 %changelog
+* Tue Mar 03 2020 Josh Boyer <jwboyer@redhat.com> - 1:0.10.1-5
+- Fix CVE-2018-1000656 Denial of Service via crafted JSON (RHBZ #1810065)
+
 * Tue Apr 29 2014 Lokesh Mandvekar <lsm5@redhat.com> - 1:0.10.1-4
 - Rebuilt for RHEL 7
 - tests disabled
