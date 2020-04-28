@@ -10,17 +10,23 @@
 
 Name:           python-%{modname}
 Version:        0.12.2
-Release:        3%{?dist}
+Release:        4%{?dist}
 Epoch:          1
 Summary:        A micro-framework for Python based on Werkzeug, Jinja 2 and good intentions
 
 License:        BSD
 URL:            http://flask.pocoo.org/
-Source0:        https://files.pythonhosted.org/packages/source/%(n=%{srcname}; echo ${n:0:1})/%{srcname}/%{srcname}-%{version}.tar.gz
+Source0:        https://github.com/pallets/flask/releases/download/%{version}/Flask-%{version}.tar.gz
 
 # rhbz#1623180
 # Backported just this patch because 0.12.3+ have added other changes we cannot take.
 Patch0001:      0001-detect-UTF-encodings-when-loading-json.patch
+
+# rhbz#1585318
+# Backport 0.12.4 changes, other than the theme changes which cause no end of problems since
+# they depend on their own pallets_sphinx_theme module.
+Patch0002:      0002-Fix-ValueError-for-some-invalid-Range-requests.patch
+Patch0003:      0003-be-smarter-about-adding-.cli-to-reloader-command.patch
 
 BuildArch:      noarch
 
@@ -160,6 +166,12 @@ PYTHONPATH=%{buildroot}%{python3_sitelib} py.test-%{python3_version} -v || :
 %doc docs/_build/html examples
 
 %changelog
+* Thu Nov 07 2019 Brian C. Lane <bcl@redhat.com> - 0.12.2-4
+- Add upstream changes from 0.12.4
+  Resolves: rhbz#1585318
+- Add TestJSON to the gating test from upstream
+  Related: rhbz#1585318
+
 * Wed Sep 05 2018 Brian C. Lane <bcl@redhat.com> - 0.12.2-3
 - detect UTF encodings when loading json (CVE-2018-1000656)
   Resolves: rhbz#1623180
