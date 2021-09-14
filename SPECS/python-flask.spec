@@ -2,8 +2,8 @@
 %global srcname Flask
 
 Name:           python-%{modname}
-Version:        1.1.2
-Release:        5%{?dist}
+Version:        2.0.1
+Release:        1.1%{?dist}
 Epoch:          1
 Summary:        A micro-framework for Python based on Werkzeug, Jinja 2 and good intentions
 
@@ -52,6 +52,9 @@ Documentation and examples for %{name}.
 %autosetup -n %{srcname}-%{version}
 rm -rf examples/flaskr/
 rm -rf examples/minitwit/
+# jinja 2.11 is included in CentOS9 and update to 3.0 in flask is unjustified
+# let's try with the version in CentOS
+sed -i 's/Jinja2\ >=\ 3\.0/Jinja2/' setup.py
 
 %build
 %py3_build
@@ -63,7 +66,7 @@ ln -s %{modname}-%{python3_version} %{buildroot}%{_bindir}/%{modname}-3
 ln -sf %{modname}-3 %{buildroot}%{_bindir}/%{modname}
 
 %check
-PYTHONPATH=%{buildroot}%{python3_sitelib} pytest-3 -v -k "not test_send_from_directory_bad_request"
+%pytest
 
 %files -n python3-%{modname}
 %license LICENSE.rst
@@ -79,6 +82,16 @@ PYTHONPATH=%{buildroot}%{python3_sitelib} pytest-3 -v -k "not test_send_from_dir
 %doc examples
 
 %changelog
+* Tue Sep 14 2021 Alfredo Moralejo <amoralej@redhat.com> - 2.0.1-1.1
+- Remove minimal vesion of jinja2
+
+* Tue Jun 22 2021 Lumír Balhar <lbalhar@redhat.com> - 2.0.1-1
+- Update to 2.0.1
+Resolves: rhbz#1950465
+
+* Thu Jun 03 2021 Python Maint <python-maint@redhat.com> - 1:1.1.2-6
+- Rebuilt for Python 3.10
+
 * Wed Jan 27 2021 Fedora Release Engineering <releng@fedoraproject.org> - 1:1.1.2-5
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_34_Mass_Rebuild
 
