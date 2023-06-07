@@ -4,12 +4,14 @@
 %{!?python_sitelib: %global python_sitelib %(%{__python} -c "from distutils.sysconfig import get_python_lib; print get_python_lib()")}
 %endif
 
+%global __python /usr/bin/python2
+
 %global srcname Flask
 %global srcversion 0.10.1
 
 Name:           python-flask
 Version:        0.10.1
-Release:        5%{?dist}
+Release:        7%{?dist}
 Epoch:          1
 Summary:        A micro-framework for Python based on Werkzeug, Jinja 2 and good intentions
 
@@ -18,6 +20,11 @@ License:        BSD
 URL:            http://flask.pocoo.org/
 Source0:        http://pypi.python.org/packages/source/F/Flask/%{srcname}-%{srcversion}.tar.gz
 Patch0:         CVE-2018-1000656.patch
+Patch1:         0002-Added-SESSION_REFRESH_EACH_REQUEST-config-option.patch
+Patch2:         0003-set-session-accessed-for-setdefault.patch
+Patch3:         0004-Append-a-Vary-Cookie-header-to-the-response-when-the.patch
+Patch4:         0005-set-Vary-Cookie-header-consistently-for-session.patch
+Patch5:         0006-Add-Vary-cookie-tests.patch
 
 BuildArch:      noarch
 BuildRequires:  python2-devel python-setuptools python-werkzeug python-sphinx
@@ -91,6 +98,11 @@ Documentation and examples for python3-flask.
 %prep
 %setup -q -n %{srcname}-%{srcversion}
 %patch0 -p1
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
 %{__sed} -i "/platforms/ a\    requires=['Jinja2 (>=2.4)']," setup.py
 
 %if 0%{?with_python3}
@@ -181,8 +193,11 @@ popd
 
 
 %changelog
+* Mon May 15 2023 Josh Boyer <jwboyer@redhat.com> - 1:0.10.1-7
+- Fix CVE-2023-30861 (RHBZ #2196677 2196643)
+
 * Tue Mar 03 2020 Josh Boyer <jwboyer@redhat.com> - 1:0.10.1-5
-- Fix CVE-2018-1000656 Denial of Service via crafted JSON (RHBZ #1810065)
+- Fix CVE-2018-1000656 Denial of Service via crafted JSON (RHBZ #1633596)
 
 * Tue Apr 29 2014 Lokesh Mandvekar <lsm5@redhat.com> - 1:0.10.1-4
 - Rebuilt for RHEL 7

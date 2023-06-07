@@ -1,0 +1,28 @@
+From 45cfe8875388e3d26bf83935d62d097b8e94c5cd Mon Sep 17 00:00:00 2001
+From: Josh Boyer <jwboyer@redhat.com>
+Date: Mon, 15 May 2023 09:37:47 -0400
+Subject: [PATCH 3/6] set session accessed for setdefault
+
+Backport 5d9dd0b379a63d5a90265f2469f86fbd81b05853
+---
+ flask/sessions.py | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/flask/sessions.py b/flask/sessions.py
+index d6b7e5ae..29857d23 100644
+--- a/flask/sessions.py
++++ b/flask/sessions.py
+@@ -116,6 +116,10 @@ class SecureCookieSession(CallbackDict, SessionMixin):
+         self.modified = False
+ 
+ 
++    def setdefault(self, key, default=None):
++        self.accessed = True
++        return super(SecureCookieSession, self).setdefault(key, default)
++
+ class NullSession(SecureCookieSession):
+     """Class used to generate nicer error messages if sessions are not
+     available.  Will still allow read-only access to the empty session
+-- 
+2.31.1
+
